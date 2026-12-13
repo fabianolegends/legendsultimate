@@ -16,6 +16,7 @@
     "lint": "next lint"
   },
   "dependencies": {
+    "@neondatabase/serverless": "^1.2.2",
     "@phosphor-icons/react": "^2.1.10",
     "@supabase/supabase-js": "^2.57.4",
     "leaflet": "^1.9.4",
