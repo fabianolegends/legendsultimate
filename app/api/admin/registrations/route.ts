@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createSupabaseAdmin } from "@/lib/supabase/admin";
 import { isAdminRequest } from "@/lib/admin-auth";
 import { recordAdminAudit } from "@/lib/admin-audit";
+import { errorMessage } from "@/lib/error-message";
 import {
   normalizeRegistrationCode,
   normalizeRegistrationEmail,
@@ -459,12 +460,10 @@ export async function GET(request: NextRequest) {
       message: setupMessages.join(" ") || undefined,
     });
   } catch (error) {
+    console.error("[admin/registrations GET]", error);
     return NextResponse.json(
       {
-        error:
-          error instanceof Error
-            ? error.message
-            : "Falha ao carregar inscritos.",
+        error: errorMessage(error, "Falha ao carregar inscritos."),
       },
       { status: 500 },
     );
@@ -766,12 +765,10 @@ export async function POST(request: NextRequest) {
     if (error) throw error;
     return NextResponse.json({ registration: data });
   } catch (error) {
+    console.error("[admin/registrations POST]", error);
     return NextResponse.json(
       {
-        error:
-          error instanceof Error
-            ? error.message
-            : "Falha ao cadastrar inscrição.",
+        error: errorMessage(error, "Falha ao cadastrar inscrição."),
       },
       { status: 500 },
     );
@@ -812,12 +809,10 @@ export async function PATCH(request: NextRequest) {
     await syncLinkedAthlete(supabase, data);
     return NextResponse.json({ registration: data });
   } catch (error) {
+    console.error("[admin/registrations PATCH]", error);
     return NextResponse.json(
       {
-        error:
-          error instanceof Error
-            ? error.message
-            : "Falha ao atualizar inscrição.",
+        error: errorMessage(error, "Falha ao atualizar inscrição."),
       },
       { status: 500 },
     );
