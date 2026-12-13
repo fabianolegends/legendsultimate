@@ -2,23 +2,22 @@
 
 import { useEffect, useRef, useState } from "react";
 
-const media = "https://fwexmctrrhavnksunxer.supabase.co/storage/v1/object/public/legends-athlete-cards/";
 
 const athletes = [
-  { name: "André Ferreira", location: "Brasília, DF · Brasil", image: `${media}andre-ferreira.jpg` },
-  { name: "Charles Grutzmann", location: "Itapiranga, SC · Brasil", image: `${media}CHARLES%20GRUTZMANN-%20Legends%202027%20.jpg` },
-  { name: "Fabiano Pellenz", location: "Palhoça, SC · Brasil", image: `${media}FABIANO%20PELLENZ%20-%20Legends%202027%20.jpg` },
-  { name: "Jeison Reis", location: "Caxias do Sul, RS · Brasil", image: `${media}JEISON%20REIS%20-%20Legends%202027%20.jpg` },
-  { name: "Luis Cândido de Azevedo", location: "Osório, RS · Brasil", image: `${media}LUIS%20CANDIDO%20DE%20AZEVEDO%20-%20Legends%202027%20.jpg` },
-  { name: "Thiago de Aguiar Leão", location: "Porto Alegre, RS · Brasil", image: `${media}thiago-de-aguiar-leao.jpg` },
-  { name: "Auri De Bortoli", image: `${media}Auri%20De%20Bortoli%20%20-%20Legends%202027%20.jpg` },
-  { name: "Claiton Bittencourt", image: `${media}CLAITON%20BITTENCOURT%20%20-%20Legends%202027%20.jpg` },
-  { name: "Iveraldo Zampieron", image: `${media}Iveraldo%20Zampieron%20-%20Legends%202027%20.jpg` },
-  { name: "Santuzza Andrade", image: `${media}Santuzza%20Andrade%20-%20Legends%202027%20.jpg` },
-  { name: "Pedro Ritter", image: `${media}Pedro%20Ritter%20-%20Legends%202027%20.jpg` },
-  { name: "Pedro Turrini", image: `${media}Pedro%20Turrini%20-%20Legends%202027%20.jpg` },
-  { name: "Lucas Becker", image: `${media}Lucas%20Becker%20-%20Legends%202027%20.jpg` },
-  { name: "Silvio Ricardo Ferrari", image: `${media}Silvio%20Ferrari%20-%20Legends%202027%20.jpg` },
+  { name: "André Ferreira", location: "Brasília, DF · Brasil", image: "/images/athletes/andre-ferreira.jpg" },
+  { name: "Charles Grutzmann", location: "Itapiranga, SC · Brasil", image: "/images/athletes/charles-grutzmann.jpg" },
+  { name: "Fabiano Pellenz", location: "Palhoça, SC · Brasil", image: "/images/athletes/fabiano-pellenz.jpg" },
+  { name: "Jeison Reis", location: "Caxias do Sul, RS · Brasil", image: "/images/athletes/jeison-reis.jpg" },
+  { name: "Luis Cândido de Azevedo", location: "Osório, RS · Brasil", image: "/images/athletes/luis-candido-de-azevedo.jpg" },
+  { name: "Thiago de Aguiar Leão", location: "Porto Alegre, RS · Brasil", image: "/images/athletes/thiago-de-aguiar-leao.jpg" },
+  { name: "Auri De Bortoli", image: "/images/athletes/auri-de-bortoli.jpg" },
+  { name: "Claiton Bittencourt", image: "/images/athletes/claiton-bittencourt.jpg" },
+  { name: "Iveraldo Zampieron", image: "/images/athletes/iveraldo-zampieron.jpg" },
+  { name: "Santuzza Andrade", image: "/images/athletes/santuzza-andrade.jpg" },
+  { name: "Pedro Ritter", image: "/images/athletes/pedro-ritter.jpg" },
+  { name: "Pedro Turrini", image: "/images/athletes/pedro-turrini.jpg" },
+  { name: "Lucas Becker", image: "/images/athletes/lucas-becker.jpg" },
+  { name: "Silvio Ricardo Ferrari", image: "/images/athletes/silvio-ferrari.jpg" },
   { name: "Armando Pires", image: "/images/athletes/armando-pires.jpg" },
   { name: "Giovani Spengler", image: "/images/athletes/giovani-spengler.jpg" },
   { name: "Marcio Grandini", image: "/images/athletes/marcio-grandini.jpg" },
