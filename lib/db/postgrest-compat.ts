@@ -72,21 +72,115 @@ class Params {
 
 type Filter = (p: Params) => string;
 
-/** Lista de colunas do select: "*", "a, b", "alias:coluna". */
+/** Lista de colunas do select: "*", "a, b", "alias:coluna" (sem relações). */
 function selectList(columns: string): string {
   const cols = columns.trim();
   if (!cols || cols === "*") return "*";
-  return cols
-    .split(",")
-    .map((raw) => raw.trim())
-    .filter(Boolean)
+  return splitTopLevel(cols)
     .map((col) => {
       if (col === "*") return "*";
-      if (col.includes("(")) throw new Error(`Select com relação embutida não suportado: "${col}"`);
+      if (col.includes("(")) throw new Error(`Select com relação embutida não suportado aqui: "${col}"`);
       const [alias, name] = col.includes(":") ? col.split(":") : [null, col];
       return alias ? `${ident(name)} AS ${ident(alias)}` : ident(name);
     })
     .join(", ");
+}
+
+type ForeignKey = { from_table: string; from_cols: string[]; to_table: string; to_cols: string[] };
+
+let foreignKeysPromise: Promise<ForeignKey[]> | null = null;
+
+function foreignKeys(sql: Sql): Promise<ForeignKey[]> {
+  if (!foreignKeysPromise) {
+    foreignKeysPromise = sql
+      .query(
+        `SELECT src.relname AS from_table, dst.relname AS to_table,
+                array(SELECT a.attname FROM unnest(c.conkey) WITH ORDINALITY k(n, o)
+                        JOIN pg_attribute a ON a.attrelid = c.conrelid AND a.attnum = k.n ORDER BY k.o)::text[] AS from_cols,
+                array(SELECT a.attname FROM unnest(c.confkey) WITH ORDINALITY k(n, o)
+                        JOIN pg_attribute a ON a.attrelid = c.confrelid AND a.attnum = k.n ORDER BY k.o)::text[] AS to_cols
+           FROM pg_constraint c
+           JOIN pg_class src ON src.oid = c.conrelid
+           JOIN pg_class dst ON dst.oid = c.confrelid
+           JOIN pg_namespace ns ON ns.oid = src.relnamespace AND ns.nspname = 'public'
+           JOIN pg_namespace nd ON nd.oid = dst.relnamespace AND nd.nspname = 'public'
+          WHERE c.contype = 'f'`,
+      )
+      .then((rows) => rows as ForeignKey[])
+      .catch((err) => {
+        foreignKeysPromise = null;
+        throw err;
+      });
+  }
+  return foreignKeysPromise;
+}
+
+/**
+ * Select com relações embutidas no estilo PostgREST: "a, rel(b, c)",
+ * "alias:rel(...)". Cada relação vira uma subconsulta correlacionada:
+ * muitos-para-um devolve um objeto (ou null), um-para-muitos devolve uma lista.
+ * A tabela de fora deve estar apelidada como `outerAlias`.
+ */
+async function selectListWithEmbeds(sql: Sql, table: string, columns: string, outerAlias: string, depth = 0): Promise<string> {
+  const cols = columns.trim();
+  if (!cols.includes("(")) {
+    if (!cols || cols === "*") return `${outerAlias}.*`;
+    return splitTopLevel(cols)
+      .map((col) => {
+        if (col === "*") return `${outerAlias}.*`;
+        const [alias, name] = col.includes(":") ? col.split(":") : [null, col];
+        return `${outerAlias}.${ident(name)} AS ${ident(alias ?? name)}`;
+      })
+      .join(", ");
+  }
+  const fks = await foreignKeys(sql);
+  const parts: string[] = [];
+  for (const col of splitTopLevel(cols)) {
+    const open = col.indexOf("(");
+    if (open < 0) {
+      if (col === "*") {
+        parts.push(`${outerAlias}.*`);
+        continue;
+      }
+      const [alias, name] = col.includes(":") ? col.split(":") : [null, col];
+      parts.push(`${outerAlias}.${ident(name)} AS ${ident(alias ?? name)}`);
+      continue;
+    }
+    if (!col.endsWith(")")) throw new Error(`Select com relação embutida mal formado: "${col}"`);
+    const head = col.slice(0, open).trim();
+    const inner = col.slice(open + 1, -1);
+    const [alias, relation] = head.includes(":") ? head.split(":").map((s) => s.trim()) : [head, head];
+    if (relation.includes("!")) throw new Error(`Dica de relação (!) não suportada: "${col}"`);
+    ident(relation);
+    const innerAlias = `__e${depth}_${parts.length}`;
+    const innerCols = await selectListWithEmbeds(sql, relation, inner, innerAlias, depth + 1);
+
+    const manyToOne = fks.filter((fk) => fk.from_table === table && fk.to_table === relation);
+    const oneToMany = fks.filter((fk) => fk.from_table === relation && fk.to_table === table);
+    if (manyToOne.length + oneToMany.length !== 1) {
+      throw new Error(
+        `Relação "${relation}" a partir de "${table}" ${manyToOne.length + oneToMany.length === 0 ? "não encontrada" : "ambígua"}`,
+      );
+    }
+    if (manyToOne.length === 1) {
+      const fk = manyToOne[0];
+      const on = fk.from_cols
+        .map((c, i) => `${innerAlias}.${ident(fk.to_cols[i])} = ${outerAlias}.${ident(c)}`)
+        .join(" AND ");
+      parts.push(
+        `(SELECT row_to_json(__r) FROM (SELECT ${innerCols} FROM ${tableRef(relation)} ${innerAlias} WHERE ${on} LIMIT 1) __r) AS ${ident(alias)}`,
+      );
+    } else {
+      const fk = oneToMany[0];
+      const on = fk.from_cols
+        .map((c, i) => `${innerAlias}.${ident(c)} = ${outerAlias}.${ident(fk.to_cols[i])}`)
+        .join(" AND ");
+      parts.push(
+        `(SELECT coalesce(json_agg(__r), '[]'::json) FROM (SELECT ${innerCols} FROM ${tableRef(relation)} ${innerAlias} WHERE ${on}) __r) AS ${ident(alias)}`,
+      );
+    }
+  }
+  return parts.join(", ");
 }
 
 /** Operadores do PostgREST em SQL, para filter/not/or. */
@@ -421,9 +515,13 @@ export class CompatQuery implements PromiseLike<CompatResult> {
           count = countRows[0]?.n ?? 0;
         }
         if (this.headOnly) return { data: null, error: null, count, status: 200, statusText: "OK" };
-        const cols = selectList(this.columns ?? "*");
+        const requested = this.columns ?? "*";
+        const fromClause = requested.includes("(") ? `${table} __b` : table;
+        const cols = requested.includes("(")
+          ? await selectListWithEmbeds(this.sql, this.table, requested, "__b")
+          : selectList(requested);
         const result = (await this.sql.query(
-          `SELECT coalesce(json_agg(__t), '[]'::json) AS data FROM (SELECT ${cols} FROM ${table}${where}${this.tail()}) __t`,
+          `SELECT coalesce(json_agg(__t), '[]'::json) AS data FROM (SELECT ${cols} FROM ${fromClause}${where}${this.tail()}) __t`,
           p.values,
         )) as { data: any[] }[];
         rows = result[0]?.data ?? [];
