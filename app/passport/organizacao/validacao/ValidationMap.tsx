@@ -11,6 +11,7 @@ import {
   TileLayer,
   useMap,
 } from "react-leaflet";
+import { distanceToPolylineM } from "@/lib/geo-polyline";
 
 export type ValidationMapPoint = [number, number];
 
@@ -63,13 +64,7 @@ function nearestDistanceToRouteM(
   point: ValidationMapPoint,
   officialPoints: ValidationMapPoint[],
 ) {
-  let nearest = Number.POSITIVE_INFINITY;
-  for (const officialPoint of officialPoints) {
-    const distance = distanceM(point, officialPoint);
-    if (distance < nearest) nearest = distance;
-    if (nearest < 4) break;
-  }
-  return nearest;
+  return distanceToPolylineM(point, officialPoints);
 }
 
 function polylineLengthM(points: ValidationMapPoint[]) {

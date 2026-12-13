@@ -76,3 +76,13 @@ test("circuito percorrido no sentido contrário continua rejeitado", () => {
   assert.equal(report.direction_ok, false);
   assert.equal(report.status, "rejected");
 });
+
+test("com tolerância de 30 m, quem pedala entre dois pontos espaçados da rota não fica fora", () => {
+  // Rota com um ponto a cada ~100 m; atividade com um ponto a cada ~10 m, em cima da mesma linha.
+  const sparseOfficial = line([-29.30, -50.90], [-29.30, -50.80], 101);
+  const denseActivity = line([-29.30, -50.90], [-29.30, -50.80], 1001);
+  const report = validateActivity({ officialPoints: sparseOfficial, activityPoints: denseActivity, checkpoints: [], toleranceM: 30 });
+  assert.equal(report.status, "validated");
+  assert.ok(report.off_route_percent < 0.5);
+  assert.ok(report.max_deviation_m < 5);
+});

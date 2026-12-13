@@ -44,6 +44,8 @@ export type ValidationReport = {
   notes: string[];
 };
 
+import { distanceToPolylineM, nearestOnPolyline } from "../geo-polyline";
+
 const EARTH_RADIUS_KM = 6371;
 
 export function distanceKm(a: GeoPoint, b: GeoPoint) {
@@ -84,30 +86,6 @@ export function polylineDistanceKm(points: GeoPoint[]) {
   return total;
 }
 
-function nearestDistanceM(point: GeoPoint, candidates: GeoPoint[]) {
-  let nearest = Number.POSITIVE_INFINITY;
-  for (const candidate of candidates) {
-    const meters = distanceKm(point, candidate) * 1000;
-    if (meters < nearest) nearest = meters;
-    if (nearest < 8) break;
-  }
-  return nearest;
-}
-
-function nearestPoint(point: GeoPoint, candidates: GeoPoint[]) {
-  let distanceM = Number.POSITIVE_INFINITY;
-  let index = 0;
-  for (let candidateIndex = 0; candidateIndex < candidates.length; candidateIndex += 1) {
-    const meters = distanceKm(point, candidates[candidateIndex]) * 1000;
-    if (meters < distanceM) {
-      distanceM = meters;
-      index = candidateIndex;
-    }
-    if (distanceM < 8) break;
-  }
-  return { distanceM, index };
-}
-
 function samplePoints(points: GeoPoint[], maxPoints = 900) {
   if (points.length <= maxPoints) return points;
   const step = (points.length - 1) / (maxPoints - 1);
@@ -133,14 +111,19 @@ function routeCoverage(official: GeoPoint[], activity: GeoPoint[], toleranceM: n
       (official[index - 1][1] + official[index][1]) / 2,
       null,
     ];
-    if (nearestDistanceM(midpoint, activity) <= toleranceM) matchedKm += segmentKm;
+    if (distanceToPolylineM(midpoint, activity) <= toleranceM) matchedKm += segmentKm;
   }
   return { matchedKm, routeKm, percent: routeKm ? (matchedKm / routeKm) * 100 : 0 };
 }
 
 function analyzeActivityProgress(official: GeoPoint[], activity: GeoPoint[], toleranceM: number) {
   const routeProgress = cumulativeDistances(official);
-  const matches = activity.map((point) => nearestPoint(point, official));
+  const matches = activity.map((point) => {
+    const match = nearestOnPolyline(point, official);
+    const segmentStart = routeProgress[match.segmentIndex];
+    const segmentEnd = routeProgress[Math.min(match.segmentIndex + 1, routeProgress.length - 1)];
+    return { distanceM: match.distanceM, progressKm: segmentStart + match.t * (segmentEnd - segmentStart) };
+  });
   let forwardKm = 0;
   let backwardKm = 0;
   let offRouteKm = 0;
@@ -162,7 +145,7 @@ function analyzeActivityProgress(official: GeoPoint[], activity: GeoPoint[], tol
     }
 
     if (matches[index - 1].distanceM > toleranceM * 1.5 || matches[index].distanceM > toleranceM * 1.5) continue;
-    const delta = routeProgress[matches[index].index] - routeProgress[matches[index - 1].index];
+    const delta = matches[index].progressKm - matches[index - 1].progressKm;
     // Ignore large projection jumps caused by crossings or parallel portions of a route.
     if (Math.abs(delta) > Math.max(2, activitySegmentKm * 8)) continue;
     if (delta > 0.02) forwardKm += delta;
@@ -204,8 +187,8 @@ export function validateActivity(input: {
   const coverage = coverageResult.percent;
   const progress = analyzeActivityProgress(official, activity, toleranceM);
 
-  const startDistance = nearestDistanceM(input.officialPoints[0], activity);
-  const finishDistance = nearestDistanceM(input.officialPoints[input.officialPoints.length - 1], activity);
+  const startDistance = distanceToPolylineM(input.officialPoints[0], activity);
+  const finishDistance = distanceToPolylineM(input.officialPoints[input.officialPoints.length - 1], activity);
   const startOk = startDistance <= (input.rules?.startRadiusM ?? Math.max(toleranceM, 180));
   const finishOk = finishDistance <= (input.rules?.finishRadiusM ?? Math.max(toleranceM, 180));
 
@@ -230,7 +213,7 @@ export function validateActivity(input: {
   const shortcutSuspected = coverage < Math.min(autoCoverage, 92) || distanceRatio < 0.88 || progress.longestOffRouteKm >= Math.max(maxContinuousOffRouteKm, routeDistance * 0.04);
 
   const checkpointResults = input.checkpoints.map((checkpoint) => {
-    const nearest = nearestDistanceM([checkpoint.latitude, checkpoint.longitude, null], activity);
+    const nearest = distanceToPolylineM([checkpoint.latitude, checkpoint.longitude], activity);
     return { ...checkpoint, hit: nearest <= checkpoint.radius_m, nearest_distance_m: Math.round(nearest) };
   });
   const checkpointsHit = checkpointResults.filter((checkpoint) => checkpoint.hit).length;
