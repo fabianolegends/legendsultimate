@@ -219,7 +219,12 @@ export function validateActivity(input: {
     input.officialPoints[input.officialPoints.length - 1],
     input.activityPoints[0],
   );
-  const endpointDirectionOk = directStart + directFinish <= reverseStart + reverseFinish;
+  // Em circuito (largada e chegada no mesmo lugar) as duas pontas da rota se
+  // confundem e a comparação de extremidades vira sorteio por poucos metros.
+  // Nesse caso o sentido é decidido só pelo progresso ao longo da rota.
+  const startFinishGapKm = distanceKm(input.officialPoints[0], input.officialPoints[input.officialPoints.length - 1]);
+  const isLoop = startFinishGapKm <= Math.max(0.3, routeDistance * 0.03);
+  const endpointDirectionOk = isLoop || directStart + directFinish <= reverseStart + reverseFinish;
   const directionOk = !directionRequired || (endpointDirectionOk && progress.forwardPercent >= 70);
   const distanceRatio = routeDistance ? activityDistance / routeDistance : 1;
   const shortcutSuspected = coverage < Math.min(autoCoverage, 92) || distanceRatio < 0.88 || progress.longestOffRouteKm >= Math.max(maxContinuousOffRouteKm, routeDistance * 0.04);
@@ -241,7 +246,10 @@ export function validateActivity(input: {
   const notes: string[] = [];
   if (!startOk) notes.push(`Largada fora da tolerância (${Math.round(startDistance)} m).`);
   if (!finishOk) notes.push(`Chegada fora da tolerância (${Math.round(finishDistance)} m).`);
-  if (!directionOk) notes.push("O sentido aparente da atividade está invertido.");
+  if (!directionOk)
+    notes.push(
+      `O sentido aparente da atividade está invertido (${progress.forwardPercent.toFixed(0)}% do trajeto no sentido oficial${isLoop ? "" : "; início e fim da atividade comparados às pontas da rota"}).`,
+    );
   if (coverage < autoCoverage) notes.push(`Cobertura abaixo do mínimo automático de ${autoCoverage}% (${coverage.toFixed(1)}%).`);
   if (progress.offRoutePercent > autoMaxOffRoute) notes.push(`${progress.offRoutePercent.toFixed(1)}% da atividade foi registrado fora da tolerância; o limite automático é ${autoMaxOffRoute}%.`);
   if (progress.longestOffRouteKm >= 1) notes.push(`Maior trecho contínuo fora da rota: ${progress.longestOffRouteKm.toFixed(2)} km.`);

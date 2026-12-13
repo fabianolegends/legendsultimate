@@ -54,3 +54,25 @@ test("encaminha para revisão quando há trecho contínuo relevante fora da rota
   assert.ok(report.off_route_percent > 0);
   assert.ok(report.max_deviation_m > 80);
 });
+
+// Circuito: largada e chegada no mesmo ponto (quadrado de ~10 km de lado).
+const loopOfficial: GeoPoint[] = [
+  ...line([-29.30, -50.90], [-29.30, -50.80]),
+  ...line([-29.30, -50.80], [-29.21, -50.80]).slice(1),
+  ...line([-29.21, -50.80], [-29.21, -50.90]).slice(1),
+  ...line([-29.21, -50.90], [-29.30, -50.90]).slice(1),
+];
+
+test("circuito no sentido oficial não é marcado como invertido, mesmo largando um pouco antes", () => {
+  // Atividade começa ~250 m antes da largada e termina ~250 m depois da chegada.
+  const before = line([-29.3, -50.9025], [-29.3, -50.9]).slice(0, -1);
+  const report = validateActivity({ officialPoints: loopOfficial, activityPoints: [...before, ...loopOfficial], checkpoints: [], toleranceM: 80 });
+  assert.equal(report.direction_ok, true);
+  assert.ok(report.forward_progress_percent >= 90);
+});
+
+test("circuito percorrido no sentido contrário continua rejeitado", () => {
+  const report = validateActivity({ officialPoints: loopOfficial, activityPoints: [...loopOfficial].reverse(), checkpoints: [], toleranceM: 80 });
+  assert.equal(report.direction_ok, false);
+  assert.equal(report.status, "rejected");
+});
