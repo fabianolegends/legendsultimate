@@ -67,8 +67,8 @@ const seasonPartnerCopy: Record<Locale, readonly string[]> = {
 };
 
 const seasonPartnerGroups: { label: 2 | 3 | 4 | 5; brands: { name: string; href?: string; logo?: string }[] }[] = [
-  { label: 2, brands: [{ name: "Threerace Sports", href: "https://www.threerace.com/", logo: "/tr3-logo-footer-exact.svg" }, { name: "Legends Bike Race", href: "#inicio", logo: "/legends-logo-official.png" }] },
-  { label: 3, brands: [{"name":"100%","href":"https://www.100percent.com/pages/shop-cycling","logo":"/patrocinadores-2027/100percent.svg"},{"name":"Sidi","href":"https://sidi.com/en","logo":"/patrocinadores-2027/sidi.png"},{"name":"Prefeitura Municipal de São Francisco de Paula","href":"https://www.saofranciscodepaula.rs.gov.br/portal/","logo":"/patrocinadores-2027/prefeitura.png"},{"name":"WindFit","href":"https://www.windfit.com.br/","logo":"/patrocinadores-2027/windfit.png"},{"name":"Danda Bike","href":"https://dandabikeshop.com.br/","logo":"/patrocinadores-2027/danda.png"},{"name":"Specialized","href":"https://www.specialized.com/br/pt","logo":"/patrocinadores-2027/specialized.svg"}] },
+  { label: 2, brands: [{ name: "Threerace Sports", href: "https://www.threerace.com/", logo: "/tr3-logo-footer-exact.svg" }, { name: "Legends Bike Race", href: "#inicio", logo: "/patrocinadores-2027/legends-flat.png" }] },
+  { label: 3, brands: [{"name":"100%","href":"https://www.100percent.com/pages/shop-cycling","logo":"/patrocinadores-2027/100percent.svg"},{"name":"Sidi","href":"https://sidi.com/en","logo":"/patrocinadores-2027/sidi.png"},{"name":"Prefeitura Municipal de São Francisco de Paula","href":"https://www.saofranciscodepaula.rs.gov.br/portal/","logo":"/patrocinadores-2027/prefeitura-flat.png"},{"name":"WindFit","href":"https://www.windfit.com.br/","logo":"/patrocinadores-2027/windfit.png"},{"name":"Danda Bike","href":"https://dandabikeshop.com.br/","logo":"/patrocinadores-2027/danda.png"},{"name":"Specialized","href":"https://www.specialized.com/br/pt","logo":"/patrocinadores-2027/specialized-flat.svg"}] },
   { label: 4, brands: [] },
   { label: 5, brands: [] },
 ];
@@ -192,7 +192,24 @@ export function HomePage({ locale = "pt" }: { locale?: Locale }) {
       </div></section>
 
       <section className="season-partners" id="parceiros" aria-labelledby="season-partners-title">
-      <style>{`.season-partners{background:var(--partners-bg,#111411);color:var(--partners-ink,#f4f0db);padding:clamp(48px,7vw,94px) 0;scroll-margin-top:96px}.season-partners .season-partners-year{color:var(--partners-accent,#c67a3b);font-size:.82rem;font-weight:700;letter-spacing:.15em;text-transform:uppercase;margin:0 0 .65rem}.season-partners .season-partners-title{font:inherit;font-size:clamp(1.65rem,4.4vw,3.25rem);font-weight:800;line-height:1.02;letter-spacing:-.02em;text-transform:uppercase;margin:0 0 1.45rem}.season-partners-group{border-top:1px solid var(--partners-line,#3c4037);padding:1.05rem 0 1.2rem}.season-partners-group h3{font:inherit;font-size:.82rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;margin:0 0 .8rem}.season-partners-logos{display:flex;flex-wrap:wrap;gap:.75rem;list-style:none;padding:0;margin:0}.season-partners-card{display:grid;place-items:center;min-height:90px;width:min(100%,260px);box-sizing:border-box;padding:.9rem 1.1rem;background:#f8f4e9;color:#151813;border:1px solid #dfd7c8;text-align:center;font-weight:750}.season-partners-card:focus-visible{outline:3px solid var(--partners-accent,#c67a3b);outline-offset:4px}.season-partners-card:has(img[src="/legends-logo-official.png"]){background:#111411;border-color:#685441}.season-partners-card img{display:block;width:auto;max-width:100%;height:auto;max-height:64px;object-fit:contain}.season-partners-logos li{min-width:0;width:min(100%,260px)}.season-partners-logos .season-partners-card{width:100%}`}</style>
+      <style>{`.season-partners{--partners-accent:#c67a3b;background:#111411;color:#f4f0db;padding:58px 0 62px;scroll-margin-top:96px;text-align:center}
+.season-partners .season-partners-year{color:var(--partners-accent);font-size:.84rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin:0 0 12px}
+.season-partners .season-partners-title{font:inherit;font-size:clamp(1.9rem,4vw,3.35rem);font-weight:800;line-height:1.02;letter-spacing:-.02em;text-transform:uppercase;margin:0 0 28px}
+.season-partners-group+.season-partners-group{margin-top:28px}
+.season-partners-group h3{font:inherit;font-size:.84rem;font-weight:650;letter-spacing:.1em;text-transform:uppercase;margin:0 0 12px}
+.season-partners-logos{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:18px 24px;list-style:none;padding:0;margin:0 auto;width:min(920px,100%)}
+.season-partners-logos li{--mark-width:130px;flex:0 1 var(--mark-width);min-width:0}
+.season-partners-logos li:has(img[src$="/100percent.svg"]){--mark-width:106px}
+.season-partners-logos li:has(img[src$="/danda.png"]){--mark-width:86px}
+.season-partners-logos li:has(img[src$="/specialized-flat.svg"],img[src*="/prefeitura"]){--mark-width:170px}
+.season-partners-logos li:has(img[alt="Threerace Sports"]){--mark-width:150px}
+.season-partners-logos li:has(img[alt="Legends Bike Race"]){--mark-width:128px}
+.season-partners-mark{display:grid;place-items:center;min-height:76px;width:100%;padding:0 6px;box-sizing:border-box;color:inherit;font-weight:750}
+.season-partners-mark:focus-visible{outline:2px solid currentColor;outline-offset:4px}
+.season-partners-mark img{display:block;width:100%;height:auto;max-height:76px;object-fit:contain;filter:brightness(0) invert(1)}
+.season-partners-group:first-of-type .season-partners-mark img{max-height:82px}
+@media(max-width:768px){.season-partners-group+.season-partners-group{margin-top:24px}.season-partners-mark{min-height:58px}.season-partners-mark img{max-height:48px}.season-partners-group:first-of-type .season-partners-mark img{max-height:62px}}
+@media(max-width:560px){.season-partners{padding:44px 0 48px}.season-partners .season-partners-title{margin-bottom:18px}.season-partners-group+.season-partners-group{margin-top:18px}.season-partners-logos{gap:12px 18px}.season-partners-logos li{flex-basis:calc((100% - 18px)/2);max-width:140px}.season-partners-mark img{max-height:38px;max-width:var(--mark-width)}.season-partners-group:first-of-type .season-partners-mark img{max-height:52px}}`}</style>
       <div className="wide">
         <p className="season-partners-year">{partnerLabels[0]}</p>
         <h2 className="season-partners-title" id="season-partners-title">{partnerLabels[1]}</h2>
@@ -202,7 +219,7 @@ export function HomePage({ locale = "pt" }: { locale?: Locale }) {
             <ul className="season-partners-logos">
               {brands.map(({ name, logo, href }) => {
                 const mark = logo ? <img src={logo} alt={name} loading="lazy" /> : name;
-                return <li key={name}>{href ? <a className="season-partners-card" href={href} target={href.startsWith("https://") ? "_blank" : undefined} rel={href.startsWith("https://") ? "noopener noreferrer" : undefined}>{mark}</a> : <span className="season-partners-card">{mark}</span>}</li>;
+                return <li key={name}>{href ? <a className="season-partners-mark" href={href} target={href.startsWith("https://") ? "_blank" : undefined} rel={href.startsWith("https://") ? "noopener noreferrer" : undefined}>{mark}</a> : <span className="season-partners-mark">{mark}</span>}</li>;
               })}
             </ul>
           </div>
