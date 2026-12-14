@@ -39,8 +39,43 @@ function Logo({ className = "" }: { className?: string }) {
   return <img className={`officialLogo ${className}`} src="/legends-logo-official.png" alt="Legends Bike Race" />;
 }
 
+const seasonPartnerCopy: Record<Locale, readonly string[]> = {
+  "pt": [
+    "Temporada 2027",
+    "Patrocinadores e parceiros",
+    "Organização e realização",
+    "Patrocínio oficial",
+    "Marcas parceiras",
+    "Apoio técnico"
+  ],
+  "es": [
+    "Temporada 2027",
+    "Patrocinadores y socios",
+    "Organización y realización",
+    "Patrocinio oficial",
+    "Marcas asociadas",
+    "Apoyo técnico"
+  ],
+  "en": [
+    "2027 season",
+    "Sponsors and partners",
+    "Organization",
+    "Official sponsorship",
+    "Partner brands",
+    "Technical support"
+  ]
+};
+
+const seasonPartnerGroups: { label: 2 | 3 | 4 | 5; brands: { name: string; href?: string; logo?: string }[] }[] = [
+  { label: 2, brands: [{ name: "Threerace Sports", href: "https://www.threerace.com/", logo: "/tr3-logo-footer-exact.svg" }] },
+  { label: 3, brands: [] },
+  { label: 4, brands: [] },
+  { label: 5, brands: [{ name: "Danda Bike" }] },
+];
+
 export function HomePage({ locale = "pt" }: { locale?: Locale }) {
   const t = getHomeCopy(locale);
+  const partnerLabels = seasonPartnerCopy[locale];
   const localizedFaqs = t.faq.items;
   const homeHref = locale === "pt" ? "/" : `/${locale}`;
   const registrationHref = `${homeHref}#inscricoes`;
@@ -155,6 +190,25 @@ export function HomePage({ locale = "pt" }: { locale?: Locale }) {
           <figcaption>{t.manifesto.caption}</figcaption>
         </figure>
       </div></section>
+
+      <section className="season-partners" id="parceiros" aria-labelledby="season-partners-title">
+      <style>{`.season-partners{background:var(--partners-bg,#111411);color:var(--partners-ink,#f4f0db);padding:clamp(48px,7vw,94px) 0;scroll-margin-top:96px}.season-partners .season-partners-year{color:var(--partners-accent,#c67a3b);font-size:.82rem;font-weight:700;letter-spacing:.15em;text-transform:uppercase;margin:0 0 .65rem}.season-partners .season-partners-title{font:inherit;font-size:clamp(1.65rem,4.4vw,3.25rem);font-weight:800;line-height:1.02;letter-spacing:-.02em;text-transform:uppercase;margin:0 0 1.45rem}.season-partners-group{border-top:1px solid var(--partners-line,#3c4037);padding:1.05rem 0 1.2rem}.season-partners-group h3{font:inherit;font-size:.82rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;margin:0 0 .8rem}.season-partners-logos{display:flex;flex-wrap:wrap;gap:.75rem;list-style:none;padding:0;margin:0}.season-partners-card{display:grid;place-items:center;min-height:90px;width:min(100%,260px);box-sizing:border-box;padding:.9rem 1.1rem;background:#f8f4e9;color:#151813;border:1px solid #dfd7c8;text-align:center;font-weight:750}.season-partners-card:focus-visible{outline:3px solid var(--partners-accent,#c67a3b);outline-offset:4px}.season-partners-card img{display:block;width:auto;max-width:100%;height:auto;max-height:64px;object-fit:contain}.season-partners-logos li{min-width:0;width:min(100%,260px)}.season-partners-logos .season-partners-card{width:100%}`}</style>
+      <div className="wide">
+        <p className="season-partners-year">{partnerLabels[0]}</p>
+        <h2 className="season-partners-title" id="season-partners-title">{partnerLabels[1]}</h2>
+        {seasonPartnerGroups.filter(({ brands }) => brands.length > 0).map(({ label, brands }) => (
+          <div className="season-partners-group" key={label}>
+            <h3>{partnerLabels[label]}</h3>
+            <ul className="season-partners-logos">
+              {brands.map(({ name, logo, href }) => {
+                const mark = logo ? <img src={logo} alt={name} loading="lazy" /> : name;
+                return <li key={name}>{href ? <a className="season-partners-card" href={href} target={href.startsWith("https://") ? "_blank" : undefined} rel={href.startsWith("https://") ? "noopener noreferrer" : undefined}>{mark}</a> : <span className="season-partners-card">{mark}</span>}</li>;
+              })}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </section>
 
       <section className="faqSection" id="faq"><div className="wide"><div className="sectionHead"><div><p className="kicker">{t.faq.eyebrow}</p><h2>{t.faq.titleLead}<br /><em>{t.faq.titleAccent}</em></h2></div><p>{t.faq.description}</p></div><div className="faqList">{localizedFaqs.map(([q,a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}</div><a className="launchFaqLink button" href={faqHref}>{t.faq.all} <span>→</span></a></div></section>
     </main>
