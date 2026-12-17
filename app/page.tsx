@@ -45,32 +45,41 @@ const seasonPartnerCopy: Record<Locale, readonly string[]> = {
     "Patrocinadores e parceiros",
     "Organização e realização",
     "Patrocínio oficial",
-    "Marcas parceiras",
-    "Apoio técnico"
+    "Mecânica e bike oficial",
+    "Apoio"
   ],
   "es": [
     "Temporada 2027",
     "Patrocinadores y socios",
     "Organización y realización",
     "Patrocinio oficial",
-    "Marcas asociadas",
-    "Apoyo técnico"
+    "Mecánica y bicicleta oficial",
+    "Apoyo"
   ],
   "en": [
     "2027 season",
     "Sponsors and partners",
     "Organization",
     "Official sponsorship",
-    "Partner brands",
-    "Technical support"
+    "Mechanical support and official bike",
+    "Support"
   ]
 };
 
 const seasonPartnerGroups: { label: 2 | 3 | 4 | 5; brands: { name: string; href?: string; logo?: string }[] }[] = [
   { label: 2, brands: [{ name: "Threerace Sports", href: "https://www.threerace.com/", logo: "/tr3-logo-footer-exact.svg" }] },
-  { label: 3, brands: [{"name":"100%","href":"https://www.100percent.com/pages/shop-cycling","logo":"/patrocinadores-2027/100percent.svg"},{"name":"Sidi","href":"https://sidi.com/en","logo":"/patrocinadores-2027/sidi.png"},{"name":"Danda Bike","href":"https://dandabikeshop.com.br/","logo":"/patrocinadores-2027/danda-35-anos.png"},{"name":"Specialized","href":"https://www.specialized.com/br/pt","logo":"/patrocinadores-2027/specialized-flat.svg"},{"name":"WindFit","href":"https://www.windfit.com.br/","logo":"/patrocinadores-2027/windfit.png"}] },
-  { label: 4, brands: [] },
-  { label: 5, brands: [] },
+  { label: 3, brands: [
+    {"name": "100%", "href": "https://www.100percent.com/pages/shop-cycling", "logo": "/patrocinadores-2027/100percent.svg"},
+    {"name": "Sidi", "href": "https://sidi.com/en", "logo": "/patrocinadores-2027/sidi.png"},
+    {"name": "Draisiana", "href": "https://www.draisiana.com/", "logo": "/patrocinadores-2027/draisiana.png"},
+  ] },
+  { label: 4, brands: [
+    {"name": "Danda Bike", "href": "https://dandabikeshop.com.br/", "logo": "/patrocinadores-2027/danda-35-anos.png"},
+    {"name": "Specialized", "href": "https://www.specialized.com/br/pt", "logo": "/patrocinadores-2027/specialized-flat.svg"},
+  ] },
+  { label: 5, brands: [
+    {"name": "WindFit", "href": "https://www.windfit.com.br/", "logo": "/patrocinadores-2027/windfit.png"},
+  ] },
 ];
 
 export function HomePage({ locale = "pt" }: { locale?: Locale }) {
@@ -201,6 +210,7 @@ export function HomePage({ locale = "pt" }: { locale?: Locale }) {
 .season-partners-logos li:last-child:nth-child(odd){grid-column:1 / -1}
 .season-partners-logos li{--mark-width:140px;width:min(100%,var(--mark-width));min-width:0}
 .season-partners-logos li:has(img[src$="/100percent.svg"]){--mark-width:104px}
+.season-partners-logos li:has(img[src$="/draisiana.png"]){--mark-width:156px}
 .season-partners-logos li:has(img[src$="/danda-35-anos.png"]){--mark-width:146px}
 .season-partners-logos li:has(img[src$="/specialized-flat.svg"]){--mark-width:156px}
 .season-partners-logos li:has(img[alt="Threerace Sports"]){--mark-width:150px}
