@@ -79,6 +79,7 @@ const seasonPartnerGroups: { label: 2 | 3 | 4 | 5; brands: { name: string; href?
   ] },
   { label: 5, brands: [
     {"name": "WindFit", "href": "https://www.windfit.com.br/", "logo": "/patrocinadores-2027/windfit.png"},
+    {"name": "Federação Gaúcha de Ciclismo (FGC)", "logo": "/patrocinadores-2027/fgc-monocromatica.svg"},
   ] },
 ];
 
@@ -215,12 +216,14 @@ export function HomePage({ locale = "pt" }: { locale?: Locale }) {
 .season-partners-logos li:has(img[src$="/draisiana-emblema.png"]){--mark-width:65px}
 .season-partners-logos li:has(img[src$="/danda-35-anos.png"]){--mark-width:146px}
 .season-partners-logos li:has(img[src$="/specialized-flat.svg"]){--mark-width:156px}
+.season-partners-logos li:has(img[src$="/fgc-monocromatica.svg"]){--mark-width:64px}
 .season-partners-logos li:has(img[alt="Threerace Sports"]){--mark-width:150px}
 .season-partners-logos li:has(img[alt="Legends Bike Race"]){--mark-width:128px}
 .season-partners-mark{display:grid;place-items:center;min-height:68px;width:100%;padding:0 3px;box-sizing:border-box;color:inherit;font-weight:750}
 .season-partners-mark:focus-visible{outline:2px solid currentColor;outline-offset:4px}
 .season-partners-mark img{display:block;width:100%;height:auto;max-height:58px;object-fit:contain;filter:brightness(0) invert(1)}
 .season-partners-mark img[src$="/draisiana-emblema.png"]{filter:none;mix-blend-mode:screen}
+.season-partners-mark img[src$="/fgc-monocromatica.svg"]{max-height:64px}
 .season-partners-group:first-of-type .season-partners-mark img{max-height:82px}
 @media(max-width:768px){.season-partners-group+.season-partners-group{margin-top:24px}.season-partners-mark{min-height:58px}.season-partners-mark img{max-height:48px}.season-partners-group:first-of-type .season-partners-mark img{max-height:62px}}
 @media(max-width:560px){.season-partners{padding:44px 0 48px}.season-partners .season-partners-title{margin-bottom:18px}.season-partners-group+.season-partners-group{margin-top:18px}.season-partners-logos{gap:12px 20px;width:min(324px,100%)}.season-partners-mark{min-height:56px}.season-partners-mark img{max-height:46px;max-width:var(--mark-width)}.season-partners-group:first-of-type .season-partners-mark img{max-height:52px}}`}</style>
