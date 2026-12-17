@@ -71,7 +71,7 @@ const seasonPartnerGroups: { label: 2 | 3 | 4 | 5; brands: { name: string; href?
   { label: 3, brands: [
     {"name": "100%", "href": "https://www.100percent.com/pages/shop-cycling", "logo": "/patrocinadores-2027/100percent.svg"},
     {"name": "Sidi", "href": "https://sidi.com/en", "logo": "/patrocinadores-2027/sidi.png"},
-    {"name": "Draisiana", "href": "https://www.draisiana.com/", "logo": "/patrocinadores-2027/draisiana.png"},
+    {"name": "Draisiana", "href": "https://www.draisiana.com/", "logo": "/patrocinadores-2027/draisiana-emblema.png"},
   ] },
   { label: 4, brands: [
     {"name": "Danda Bike", "href": "https://dandabikeshop.com.br/", "logo": "/patrocinadores-2027/danda-35-anos.png"},
@@ -207,10 +207,12 @@ export function HomePage({ locale = "pt" }: { locale?: Locale }) {
 .season-partners-group+.season-partners-group{margin-top:28px}
 .season-partners-group h3{font:inherit;font-size:.84rem;font-weight:650;letter-spacing:.1em;text-transform:uppercase;margin:0 0 12px}
 .season-partners-logos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));justify-items:center;align-items:center;gap:18px 24px;list-style:none;padding:0;margin:0 auto;width:min(400px,100%)}
-.season-partners-logos li:last-child:nth-child(odd){grid-column:1 / -1}
+.season-partners-logos:not([data-sponsor-row]) li:last-child:nth-child(odd){grid-column:1 / -1}
+.season-partners-logos[data-sponsor-row]{grid-template-columns:repeat(3,minmax(0,1fr));width:min(470px,100%)}
+@media(max-width:560px){.season-partners-logos[data-sponsor-row]{width:min(324px,100%);column-gap:12px}}
 .season-partners-logos li{--mark-width:140px;width:min(100%,var(--mark-width));min-width:0}
 .season-partners-logos li:has(img[src$="/100percent.svg"]){--mark-width:104px}
-.season-partners-logos li:has(img[src$="/draisiana.png"]){--mark-width:156px}
+.season-partners-logos li:has(img[src$="/draisiana-emblema.png"]){--mark-width:65px}
 .season-partners-logos li:has(img[src$="/danda-35-anos.png"]){--mark-width:146px}
 .season-partners-logos li:has(img[src$="/specialized-flat.svg"]){--mark-width:156px}
 .season-partners-logos li:has(img[alt="Threerace Sports"]){--mark-width:150px}
@@ -218,6 +220,7 @@ export function HomePage({ locale = "pt" }: { locale?: Locale }) {
 .season-partners-mark{display:grid;place-items:center;min-height:68px;width:100%;padding:0 3px;box-sizing:border-box;color:inherit;font-weight:750}
 .season-partners-mark:focus-visible{outline:2px solid currentColor;outline-offset:4px}
 .season-partners-mark img{display:block;width:100%;height:auto;max-height:58px;object-fit:contain;filter:brightness(0) invert(1)}
+.season-partners-mark img[src$="/draisiana-emblema.png"]{filter:none;mix-blend-mode:screen}
 .season-partners-group:first-of-type .season-partners-mark img{max-height:82px}
 @media(max-width:768px){.season-partners-group+.season-partners-group{margin-top:24px}.season-partners-mark{min-height:58px}.season-partners-mark img{max-height:48px}.season-partners-group:first-of-type .season-partners-mark img{max-height:62px}}
 @media(max-width:560px){.season-partners{padding:44px 0 48px}.season-partners .season-partners-title{margin-bottom:18px}.season-partners-group+.season-partners-group{margin-top:18px}.season-partners-logos{gap:12px 20px;width:min(324px,100%)}.season-partners-mark{min-height:56px}.season-partners-mark img{max-height:46px;max-width:var(--mark-width)}.season-partners-group:first-of-type .season-partners-mark img{max-height:52px}}`}</style>
@@ -227,7 +230,7 @@ export function HomePage({ locale = "pt" }: { locale?: Locale }) {
         {seasonPartnerGroups.filter(({ brands }) => brands.length > 0).map(({ label, brands }) => (
           <div className="season-partners-group" key={label}>
             <h3>{partnerLabels[label]}</h3>
-            <ul className="season-partners-logos">
+            <ul className="season-partners-logos" data-sponsor-row={label === 3 ? "" : undefined}>
               {brands.map(({ name, logo, href }) => {
                 const mark = logo ? <img src={logo} alt={name} loading="lazy" /> : name;
                 return <li key={name}>{href ? <a className="season-partners-mark" href={href} target={href.startsWith("https://") ? "_blank" : undefined} rel={href.startsWith("https://") ? "noopener noreferrer" : undefined}>{mark}</a> : <span className="season-partners-mark">{mark}</span>}</li>;
